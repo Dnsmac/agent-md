@@ -1,0 +1,26 @@
+{
+  "mcpServers": {
+    "diag-mysql": {
+      "type": "stdio",
+      "command": "<readonly-mcp-server>",
+      "args": ["--readonly"],
+      "env": {
+        "MYSQL_HOST": "${DIAG_MYSQL_HOST}",
+        "MYSQL_PORT": "${DIAG_MYSQL_PORT}",
+        "MYSQL_USER": "${DIAG_MYSQL_USER}",
+        "MYSQL_PASSWORD": "${DIAG_MYSQL_PASSWORD}",
+        "MYSQL_DATABASE": "${DIAG_MYSQL_SCHEMA}"
+      }
+    },
+    "diag-redis": {
+      "type": "stdio",
+      "command": "<readonly-mcp-server>",
+      "args": ["--readonly"],
+      "env": {
+        "REDIS_HOST": "${DIAG_REDIS_HOST}",
+        "REDIS_PORT": "${DIAG_REDIS_PORT}",
+        "REDIS_PASSWORD": "${DIAG_REDIS_PASSWORD}"
+      }
+    }
+  }
+}

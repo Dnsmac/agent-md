@@ -1,0 +1,14 @@
+# Redis 6+ ACL：只读诊断用户
+# 规则顺序有意义：先 +@read，再减危险类别，最后补回诊断需要的 INFO/SLOWLOG。
+# 把 <PASSWORD> 换成环境值；不要把本文件提交为真实密码。
+
+ACL SETUSER diag on >'<PASSWORD>' ~* \
+  +@read \
+  -@dangerous \
+  -keys -flushall -flushdb -config -shutdown -monitor -debug \
+  +info +slowlog +ping
+
+# 验收：
+#   PING / SCAN / INFO 成功
+#   SET / DEL / FLUSHALL / CONFIG SET / KEYS 返回 NOPERM
+# 注意：~* 允许读全部 key；多租户环境应改为按前缀授权。

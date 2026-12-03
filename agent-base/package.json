@@ -1,0 +1,13 @@
+{
+  "name": "agent-base",
+  "version": "0.2.1",
+  "private": true,
+  "type": "module",
+  "description": "Agent 轻量底座：规则/权限/hooks 单一源 + 任务账本",
+  "scripts": {
+    "test": "node --test tests/selftest.test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

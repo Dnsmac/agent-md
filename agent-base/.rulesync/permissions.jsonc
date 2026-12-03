@@ -1,0 +1,97 @@
+// 源文件：生成到 <target>/settings.json 的 permissions 键（不直接 cp 到 ~/.claude/）
+// 定位：误操作护栏。安全边界是只读身份（账号/RBAC），deny 可被命令写法绕过。
+{
+  "permissions": {
+    "defaultMode": "default",
+    "deny": [
+      // 破坏性文件操作
+      "Bash(rm:*)",
+      "Bash(rmdir:*)",
+      "Bash(mv:*)",
+      "Bash(dd:*)",
+      "Bash(mkfs:*)",
+      "Bash(format:*)",
+      "Bash(shutdown:*)",
+      "Bash(reboot:*)",
+      "Bash(sudo:*)",
+      // 命令拼接/求值，可绕过文本匹配
+      "Bash(source:*)",
+      "Bash(eval:*)",
+      "Bash(bash -c:*)",
+      "Bash(sh -c:*)",
+      "Bash(powershell -Command:*)",
+      "Bash(cmd /c:*)",
+      // Git 写历史与推送
+      "Bash(git push:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(git clean:*)",
+      "Bash(git rebase:*)",
+      "Bash(git checkout --:*)",
+      // K8s 写操作（只读诊断走 allow）
+      "Bash(kubectl delete:*)",
+      "Bash(kubectl apply:*)",
+      "Bash(kubectl replace:*)",
+      "Bash(kubectl edit:*)",
+      "Bash(kubectl patch:*)",
+      "Bash(kubectl scale:*)",
+      "Bash(kubectl rollout:*)",
+      "Bash(kubectl exec:*)",
+      "Bash(kubectl cp:*)",
+      "Bash(kubectl drain:*)",
+      "Bash(kubectl cordon:*)",
+      "Bash(kubectl taint:*)",
+      // 通用下载/请求通道：可 POST 到 ES/K8s API 触发写（P0-7）
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      // 凭证/Secret 读取
+      "Bash(kubectl get secret:*)",
+      "Bash(kubectl get secrets:*)",
+      "Bash(kubectl config view:*)",
+      // 凭证与密钥文件（文件编辑类规则统一用 Edit(...)：Claude Code 的 Edit 规则覆盖所有写文件工具）
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./**/.env)",
+      "Read(./**/.env.*)",
+      "Read(./**/*.pem)",
+      "Read(./**/id_rsa*)",
+      "Read(./**/secrets/**)",
+      "Edit(./.env)",
+      "Edit(./.env.*)",
+      "Edit(./**/.env)",
+      "Edit(./**/.env.*)",
+      "Edit(./**/secrets/**)"
+    ],
+    "ask": [
+      "Bash(docker:*)",
+      "Bash(docker-compose:*)",
+      "Bash(npm publish:*)",
+      "Bash(git tag:*)",
+      "Bash(kubectl label:*)",
+      "Bash(kubectl annotate:*)",
+      "WebFetch"
+    ],
+    "allow": [
+      // 只读取证（文件内容统一走 Read 工具，避免 cat/grep 绕过凭证 deny）
+      "Read",
+      "Grep",
+      "Glob",
+      "Bash(ls:*)",
+      "Bash(pwd:*)",
+      "Bash(wc:*)",
+      "Bash(git status:*)",
+      "Bash(git log:*)",
+      "Bash(git diff:*)",
+      "Bash(git branch:*)",
+      "Bash(kubectl get:*)",
+      "Bash(kubectl describe:*)",
+      "Bash(kubectl logs:*)",
+      "Bash(kubectl top:*)",
+      "Bash(kubectl explain:*)",
+      "Bash(kubectl api-resources:*)",
+      "Bash(kubectl api-versions:*)",
+      "Bash(kubectl auth can-i:*)",
+      "Bash(mysql:*)",
+      "Bash(redis-cli:*)"
+    ]
+  }
+}

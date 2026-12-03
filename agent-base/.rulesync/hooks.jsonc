@@ -1,0 +1,42 @@
+// 源文件：生成到 settings.json 的 hooks 键。{{BASE}} 在生成时替换为安装目录。
+// 一律 exec form（command + args），不依赖 Windows 上是 cmd.exe 还是 Git Bash（P1-13）。
+{
+  "PreToolUse": [
+    {
+      "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node",
+          "args": ["{{BASE}}/hooks/guard-write.mjs"],
+          "timeout": 10
+        }
+      ]
+    }
+  ],
+  "PostToolUse": [
+    {
+      "matcher": "Bash|Read|Grep|Glob|WebFetch|WebSearch|Task|Edit|Write|MultiEdit|NotebookEdit|mcp__.*",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node",
+          "args": ["{{BASE}}/hooks/append-evidence.mjs"],
+          "timeout": 15
+        }
+      ]
+    }
+  ],
+  "PreCompact": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node",
+          "args": ["{{BASE}}/hooks/precompact-snapshot.mjs"],
+          "timeout": 30
+        }
+      ]
+    }
+  ]
+}

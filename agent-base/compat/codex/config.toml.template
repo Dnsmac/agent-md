@@ -1,0 +1,18 @@
+# Codex CLI 降级模板（Codex 不支持 permissions / hooks，见 ../MATRIX.md）
+# 复制到 ~/.codex/config.toml，按环境改 model / 审批策略。
+#
+# 诊断场景推荐 read-only：所有命令都在只读沙箱内，写操作必然失败（等于 L3 边界前移）。
+# 代价：agent 自己不能写文件，账本 evidence.md 需要人工或外部脚本补录。
+
+sandbox_mode = "read-only"
+approval_policy = "on-request"
+
+[sandbox_workspace_write]
+# 若改成 "workspace-write" 以允许 agent 写账本，必须同时保留：
+network_access = false
+writable_roots = []
+
+# MCP：Codex 用 [mcp_servers]，凭证只写变量名，禁止明文
+# [mcp_servers.diag-mysql]
+# command = "<只读 MCP server 可执行文件>"
+# env = { MYSQL_USER = "${DIAG_MYSQL_USER}", MYSQL_PASSWORD = "${DIAG_MYSQL_PASSWORD}" }

@@ -1,0 +1,49 @@
+# K8s 只读诊断身份（命名空间级）
+# 用法：替换 <NAMESPACE> / <SA_NAME> 后 apply；再用独立 kubeconfig 绑定该 SA。
+# 关键：不授予 secrets、pods/exec、pods/portforward；不授予任何写动词。
+
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: <SA_NAME>
+  namespace: <NAMESPACE>
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: diag-readonly
+  namespace: <NAMESPACE>
+rules:
+  - apiGroups: [""]
+    resources:
+      - pods
+      - pods/log
+      - services
+      - endpoints
+      - events
+      - persistentvolumeclaims
+      - configmaps
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "statefulsets", "daemonsets", "replicasets"]
+    verbs: ["get", "list", "watch"]
+  # 明确不给：secrets、pods/exec、pods/portforward、delete/apply/patch/scale
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: diag-readonly
+  namespace: <NAMESPACE>
+subjects:
+  - kind: ServiceAccount
+    name: <SA_NAME>
+    namespace: <NAMESPACE>
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: diag-readonly
+
+# 集群级只读（节点/命名空间列表）如需另建 ClusterRole，只给 nodes/namespaces 的 get/list/watch。
+# 验收：kubectl auth can-i get secrets -n <NAMESPACE>  -> no
+#       kubectl auth can-i delete pods -n <NAMESPACE>  -> no
+#       kubectl auth can-i get pods -n <NAMESPACE>     -> yes
