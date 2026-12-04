@@ -4,25 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="fa8ab416-3dae-4156-8e63-947eeee2e738" name="更改" comment="init">
+    <list default="true" id="fa8ab416-3dae-4156-8e63-947eeee2e738" name="更改" comment="update">
+      <change afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/agent-base/.rulesync/rules/00-dev-core.md" beforeDir="false" afterPath="$PROJECT_DIR$/agent-base/.rulesync/rules/00-dev-core.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/agent-base/.rulesync/rules/10-work-protocol.md" beforeDir="false" afterPath="$PROJECT_DIR$/agent-base/.rulesync/rules/10-work-protocol.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/agent-base/.rulesync/rules/20-ledger.md" beforeDir="false" afterPath="$PROJECT_DIR$/agent-base/.rulesync/rules/20-ledger.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/agent-base/AGENTS.incident.md" beforeDir="false" afterPath="$PROJECT_DIR$/agent-base/AGENTS.incident.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/agent-base/AGENTS.md" beforeDir="false" afterPath="$PROJECT_DIR$/agent-base/AGENTS.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/agent-base/CHANGELOG.md" beforeDir="false" afterPath="$PROJECT_DIR$/agent-base/CHANGELOG.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/agent-base/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/agent-base/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/agent-base/VERSION" beforeDir="false" afterPath="$PROJECT_DIR$/agent-base/VERSION" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/agent-base/compat/MATRIX.md" beforeDir="false" afterPath="$PROJECT_DIR$/agent-base/compat/MATRIX.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/agent-base/hooks/_lib.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/agent-base/hooks/_lib.mjs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/agent-base/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/agent-base/package.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/agent-base/scripts/generate.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/agent-base/scripts/generate.mjs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/agent-base/scripts/health.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/agent-base/scripts/health.mjs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/agent-base/scripts/install.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/agent-base/scripts/install.mjs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/agent-base/templates/PROJECT-AGENTS.md" beforeDir="false" afterPath="$PROJECT_DIR$/agent-base/templates/PROJECT-AGENTS.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/agent-base/tests/selftest.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/agent-base/tests/selftest.test.mjs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -65,11 +49,20 @@
       <option name="project" value="LOCAL" />
       <updated>1796295695540</updated>
     </task>
-    <option name="localTasksCounter" value="2" />
+    <task id="LOCAL-00002" summary="update">
+      <option name="closed" value="true" />
+      <created>1796353016176</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1796353016176</updated>
+    </task>
+    <option name="localTasksCounter" value="3" />
     <servers />
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="init" />
-    <option name="LAST_COMMIT_MESSAGE" value="init" />
+    <MESSAGE value="update" />
+    <option name="LAST_COMMIT_MESSAGE" value="update" />
   </component>
 </project>
