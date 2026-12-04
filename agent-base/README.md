@@ -1,24 +1,40 @@
 # Agent 轻量底座（agent-base）
 
-**定位：开发人员优先。** 提示词默认是「资深后端同事」（读代码→最小 diff→可验证）；线上/压测排障（授权、账本、E#）在 `/debug`、`/bsp` 或活跃 `tasks/` 时再启用。
+**目标需求**：[`../docs/目标需求-L1-L3.md`](../docs/目标需求-L1-L3.md)（义务分层 + R1/R2/R3）。工程细节与 P0 修正：[`../agent-轻量底座-需求文档.md`](../agent-轻量底座-需求文档.md)（v2）。
 
-把**授权、记忆、配置**从模型身上挪到环境侧：只读身份兜底、磁盘账本兜底、单一源生成配置。
-无服务端、无常驻进程，依赖仅 Node（git / rulesync 可选）。
+**定位：开发人员优先；团队默认零安装。**
 
-对应需求：`../agent-轻量底座-需求文档.md`（v2）。
+| 层 | 谁 | 要什么 |
+|---|---|---|
+| **L1** | 全员 | Claude/AGENTS.md：项目 `AGENTS.md`（≤30 行，**自包含 L1 核心**）；Cursor：提交 `.cursor/rules/agent-base-dev.mdc`（生成物）→ **clone 即开发** |
+| **L2** | 读现网数据时 | 新 chat + 本机已 `install` 或业务仓已提交 `AGENTS.incident`（`@agent-base-incident`）+ 只读账号（`provision/`） |
+| **L3** | 多轮留痕 | 维护者本机 **`install` + `task open`** → hooks 记 E#（**非**新人必做） |
 
-## 三件事与三个落点
+> L1 生成一次后即自包含，不依赖全局安装。L2 的 incident 文件不是零安装：要么维护者 `install`，要么把 `agent-base-incident.mdc` / `AGENTS.incident.md` 提交到业务仓。
+> 若业务仓已有 `CLAUDE.md`，确保其中一行 `@AGENTS.md`：Claude Code 优先 `CLAUDE.md`，有 `CLAUDE.md` 时不会自动读 `AGENTS.md`。
+
+把 **R1 授权** 放环境只读；**R2 记忆** 放磁盘（L3 账本 / 换会话读切片）；**R3 复核** 靠 diff + 项目验证命令 + 可选 E#。  
+无服务端、无常驻进程；L3 依赖 Node（仅维护者装一次）。
+
+## 三件事与三个落点（主要在 L2/L3）
 
 | 不可靠的东西 | 底座的做法 | 落点 |
 |---|---|---|
-| 授权 | 只读身份是唯一边界；`deny`/`ask` 只当误操作护栏 | 账号/RBAC（L3）+ `settings.json` permissions |
-| 记忆 | 每轮重读磁盘账本，上下文压缩不丢结论 | `tasks/<id>/*.md` + PreCompact 快照 |
+| 授权 | 只读身份是唯一边界；`deny`/`ask` 只当误操作护栏 | 账号/RBAC（L2）+ `settings.json` permissions |
+| 记忆 | L3：读账本切片 + PreCompact 快照；L1：换会话 + 短 `AGENTS.md` | `tasks/<id>/*.md` |
 | 配置 | 只改 `.rulesync/`，生成到各 agent | 内置生成器（离线），rulesync 可选 |
 
-## 快速开始
+## 开发者（L1，默认）
+
+1. Clone 业务仓，确认有 **`AGENTS.md`**（由 `templates/PROJECT-AGENTS.md` + L1 核心生成一次，已自包含）；Cursor 用户还需业务仓提交 `.cursor/rules/agent-base-dev.mdc`。
+2. 用 Cursor / Claude 正常开发；本地 BUG、需求、实现 **不必** `install`、**不必** `task open`。
+3. **读现网前**：确认本机已 `install` 或业务仓已提交 incident 文件；新开 chat，首条写「现网只读 + 本轮要证什么」→ `@agent-base-incident`（或 Read `AGENTS.incident.md`）。
+4. 会话变钝或 agent 漂了 → **新 chat**，附路径列表；在同一长会话里不要堆规则全文。
+
+## 维护者（L3 可选）· 快速开始
 
 ```powershell
-# Windows：全局安装（L0 协议 + hooks + 权限护栏 + Cursor 规则）
+# Windows：全局安装（通用规则 + hooks + 权限护栏；Cursor mdc 由 --project 生成）
 .\scripts\install.ps1
 
 # 接入一个项目（生成 CLAUDE.md / .claude/settings.json / .cursor/rules / tasks 脚手架）
@@ -43,25 +59,25 @@ node scripts/task.mjs open leak --dir /opt/app
 `node scripts/install.mjs uninstall [--project <dir>]` 只摘基座条目（保留用户配置与账本数据）。
 
 > 项目内没有 `scripts/`：账本命令用 `node ~/.agent-base/scripts/task.mjs ...`，或在基座目录执行并加 `--dir <项目>`。
-> 回归测试：`node --test tests/selftest.test.mjs`（13 项）。
+> 回归测试：`node --test tests/selftest.test.mjs`（14 项）。
 
-## 日常流程
+## L3 日常（仅 `tasks/.active` 存在时）
 
 1. 用户填 `tasks/<id>/context.md`（只填一次，变更追加）。
-2. Agent 读账本 → 维护 `hypotheses.md`（H#/状态/E#）。
+2. **新 chat** 首条：Read `context.md` → `hypotheses.md` → `decisions.md`（勿全读 `evidence.md`）。
 3. 只读取证，PostToolUse hook 自动追加 `evidence.md`（E#，8KB 截断、脱敏、5MB 轮转）。
 4. 输出三类之一：带 E# 的结论 / 写授权阻塞 / 信息缺口。
-5. 结项 `node scripts/task.mjs close --dir <项目>`：写 `conclusion.md` + 指标行；确认结论稳定后 `node scripts/task.mjs promote --dir <项目>` 把根因/证据回流到项目 `AGENTS.md`。
+5. `task close`：写 `conclusion.md`；可选 `promote` 回流稳定结论到项目 `AGENTS.md`。
 
 ## 目录
 
 ```
 agent-base/
 ├── VERSION / CHANGELOG.md      # 版本与回滚依据
-├── AGENTS.md                   # L0 开发默认协议（生成物，无环境信息）
+├── AGENTS.md                   # 基座通用层（L0 载体；与义务层 L1–L3 不是同一维度）
 ├── AGENTS.incident.md          # 排障层（生成物，默认不加载，/debug 时 Read）
 ├── .rulesync/                  # 唯一源：改这里
-│   ├── rules/*.md              #   00/15 开发默认；10/20/30 事件层 → AGENTS.md / .cursor/rules
+│   ├── rules/*.md              #   05 L1 核心；00/15 开发扩展；10/20/30 事件层 → AGENTS.md / .cursor/rules
 │   ├── permissions.jsonc       #   → settings.json 的 permissions
 │   └── hooks.jsonc             #   → settings.json 的 hooks（exec form，不依赖 shell）
 ├── hooks/
@@ -69,7 +85,7 @@ agent-base/
 │   ├── precompact-snapshot.mjs # PreCompact：读 transcript_path 落快照
 │   └── guard-write.mjs         # PreToolUse：高危命令 deny/ask（纵深防御）
 ├── tasks/_template/            # 账本 5 文件
-├── templates/PROJECT-AGENTS.md # L1 环境 + L2 项目差异（≤30 行）
+├── templates/PROJECT-AGENTS.md # L1 项目差异（≤30 行，含验证命令）
 ├── scripts/                    # generate / install / task / health / verify-readonly
 ├── compat/                     # 多 agent 矩阵 + Codex 降级模板
 ├── provision/                  # MySQL/达梦/Redis/ES/K8s 只读开户模板
@@ -78,6 +94,8 @@ agent-base/
 ```
 
 **L0 不含 IP / 库名 / 账号**；这些只出现在项目的 `AGENTS.md`（≤30 行）里，所以基座装到任意项目都不会串环境。
+
+> 命名：**L0 = 载体层**（`AGENTS.md` 生成物）；**L1–L3 = 义务层**。两者不是层级递进关系，文档里不要混用。
 
 ## 与需求文档 P0 修正的对应
 
@@ -90,7 +108,7 @@ agent-base/
 | P0-6 | `deny` 不是边界 | 规则里明确写"护栏"，PreToolUse 只做二次校验；边界在只读账号 |
 | P0-7 | 删通用 curl 白名单 | `deny` 掉 `curl`/`wget`，guard 同判；`WebFetch` 转人工确认 |
 
-## 验收状态（本机 2026-12-03，Node 22.14 / Claude Code 2.1.335 / Windows）
+## 验收状态（本机 2026-12-04，Node 22.14 / Claude Code 2.1.335 / Windows）
 
 已实测通过：
 

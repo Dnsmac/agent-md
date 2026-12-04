@@ -14,6 +14,8 @@
 ## 降级策略
 
 - **Cursor**：`agent-base-dev.mdc`（alwaysApply）+ `agent-base-incident.mdc`（`@` / `/debug`）；权限与 hooks 不可用 → 安全边界只剩 L3（只读账号），证据需手工补。
+  - 业务仓提交 `agent-base-dev.mdc` 后，Cursor 的 L1 零 `install`；未提交则需维护者 `install --project` 生成。
+  - L2 需业务仓提交 `agent-base-incident.mdc`，或维护者本机 `install`；否则 `@agent-base-incident` 不存在。
 - **Codex**：复制 `compat/codex/config.toml.template` 到 `~/.codex/config.toml`，用沙箱只读 + 审批策略代替 permissions；证据落盘同样手工。
 - 三个 agent 共用同一个账本目录（`tasks/<id>/`）与同一套只读身份，换 agent 不换账本。
 

@@ -18,7 +18,7 @@ import {
   stripManaged,
 } from './generate.mjs';
 
-const COPY_ITEMS = ['VERSION', 'CHANGELOG.md', 'README.md', '.rulesync', 'hooks', 'tasks', 'templates', 'compat', 'mcp', 'provision', 'scripts'];
+const COPY_ITEMS = ['VERSION', 'CHANGELOG.md', 'README.md', 'package.json', '.rulesync', 'hooks', 'tasks', 'templates', 'compat', 'mcp', 'provision', 'scripts', 'tests'];
 
 // 0.2.0 曾放行、0.2.1 已移除的条目。旧安装没有 install.json 时，用这份清单做一次性迁移。
 const LEGACY_ALLOW_0_2_0 = [

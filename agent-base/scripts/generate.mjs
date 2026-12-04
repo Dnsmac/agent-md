@@ -126,21 +126,31 @@ export function loadRules(srcDir) {
   return fs
     .readdirSync(rulesDir)
     .filter((f) => f.endsWith('.md'))
-    .sort()
     .map((file) => {
       const raw = fs.readFileSync(path.join(rulesDir, file), 'utf8');
       const { meta, body } = parseFrontmatter(raw);
       const layer = meta.layer === 'incident' ? 'incident' : 'dev';
       const alwaysApply = meta.alwaysApply !== false && layer === 'dev';
       return { file, meta: { ...meta, layer, alwaysApply }, body };
+    })
+    .sort((a, b) => {
+      const ao = Number(a.meta.order);
+      const bo = Number(b.meta.order);
+      return (Number.isFinite(ao) ? ao : 999) - (Number.isFinite(bo) ? bo : 999) || a.file.localeCompare(b.file);
     });
+}
+
+function isTemplateOnly(rule) {
+  return rule.meta.templateOnly === true || rule.meta.templateOnly === 'true';
 }
 
 function rulesByLayer(srcDir) {
   const rules = loadRules(srcDir);
+  const dev = rules.filter((r) => r.meta.layer !== 'incident');
   return {
-    dev: rules.filter((r) => r.meta.layer !== 'incident'),
+    dev,
     incident: rules.filter((r) => r.meta.layer === 'incident'),
+    l1Core: dev.filter(isTemplateOnly),
   };
 }
 
@@ -161,7 +171,7 @@ export function renderL0(srcDir) {
   const version = readVersion(srcDir);
   const { dev } = rulesByLayer(srcDir);
   const parts = [
-    `# Agent 轻量底座 · L0（v${version}）`,
+    `# Agent 轻量底座 · 通用层（v${version}）`,
     '',
     '> 生成物，请勿手改。源：`.rulesync/rules/`。改完执行 `node scripts/generate.mjs`。',
     '',
@@ -169,14 +179,14 @@ export function renderL0(srcDir) {
     '',
     joinBodies(dev),
     '',
-    '## 事件与排障（按需）',
-    '',
-    '> 显式 `/debug`、`/bsp`、存在活跃 `tasks/.active`，或用户声明现网/压测时：',
-    '> 先 Read 同目录 `AGENTS.incident.md` 全文，再按其中的授权、账本、查询纪律执行。',
-    '> 未进入排障模式时：不要求 E#、不开账本、不套排障授权。',
-    '',
   ];
   return `${parts.join('\n')}\n`;
+}
+
+/** 项目 AGENTS.md 用的 L1 契约（与 L0 同源，取 templateOnly 的规则） */
+export function renderL1(srcDir) {
+  const { l1Core } = rulesByLayer(srcDir);
+  return joinBodies(l1Core);
 }
 
 /** 排障层单独生成，默认不进入 Claude Code 上下文（P1-2） */
@@ -277,10 +287,10 @@ function readJsonFile(file) {
 }
 
 function writeFile(file, text, { dryRun = false } = {}) {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
   const prev = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
   if (prev === text) return { file, action: 'unchanged' };
   if (dryRun) return { file, action: prev === null ? 'would-create' : 'would-update' };
+  fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, text, 'utf8');
   return { file, action: prev === null ? 'created' : 'updated' };
 }
@@ -399,7 +409,18 @@ function generateProject({ srcDir, projectDir, prefix, dryRun, withHooks, baseHo
   // 模板属于生成物，允许覆盖；AGENTS.md / INDEX.md 可能已被用户改写，只在缺失时创建
   copyTreeIfMissing(path.join(srcDir, 'tasks', '_template'), path.join(projectDir, 'tasks', '_template'), results, dryRun, true);
   copyTreeIfMissing(path.join(srcDir, 'tasks', 'INDEX.md'), path.join(projectDir, 'tasks', 'INDEX.md'), results, dryRun);
-  copyTreeIfMissing(path.join(srcDir, 'templates', 'PROJECT-AGENTS.md'), path.join(projectDir, 'AGENTS.md'), results, dryRun);
+
+  const projectAgents = path.join(projectDir, 'AGENTS.md');
+  if (fs.existsSync(projectAgents)) {
+    results.push({ file: projectAgents, action: 'exists' });
+  } else {
+    const templateFile = path.join(srcDir, 'templates', 'PROJECT-AGENTS.md');
+    const template = fs.readFileSync(templateFile, 'utf8');
+    const body = template.includes('{{L1_CORE}}')
+      ? template.replace('{{L1_CORE}}', renderL1(srcDir).trim())
+      : template;
+    results.push(writeFile(projectAgents, body, { dryRun }));
+  }
 
   const imports = [];
   if (!hasGlobalL0(prefix) && fs.existsSync(path.join(baseHome, 'AGENTS.md'))) imports.push(`@${importPath(path.join(baseHome, 'AGENTS.md'))}`);

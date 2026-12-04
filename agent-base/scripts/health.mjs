@@ -47,13 +47,19 @@ function checkImports(file) {
 
 function checkGlobal(baseHome, prefix) {
   const version = readVersion(baseHome);
-  add(fs.existsSync(path.join(baseHome, 'AGENTS.md')) ? 'PASS' : 'FAIL', 'L0 协议', path.join(baseHome, 'AGENTS.md'));
+  add(fs.existsSync(path.join(baseHome, 'AGENTS.md')) ? 'PASS' : 'FAIL', '通用层', path.join(baseHome, 'AGENTS.md'));
   add(
     fs.existsSync(path.join(baseHome, 'AGENTS.incident.md')) ? 'PASS' : 'WARN',
     '排障层',
     path.join(baseHome, 'AGENTS.incident.md'),
   );
   add(version === '0.0.0' ? 'FAIL' : 'PASS', '基座版本', version);
+  const sourceVersion = readVersion(REPO_ROOT);
+  add(
+    sourceVersion === version ? 'PASS' : 'WARN',
+    '版本同步',
+    sourceVersion === version ? `${version}（源=安装）` : `安装 ${version} / 源 ${sourceVersion}，重跑 install`,
+  );
 
   for (const hook of ['append-evidence.mjs', 'precompact-snapshot.mjs', 'guard-write.mjs']) {
     const file = path.join(baseHome, 'hooks', hook);
@@ -132,9 +138,14 @@ function checkProject(projectDir) {
   if (!fs.existsSync(agents)) {
     add('WARN', '项目差异层', '缺少 AGENTS.md（L1/L2，≤30 行）');
   } else {
-    const lines = fs.readFileSync(agents, 'utf8').split(/\r?\n/).filter(Boolean).length;
-    add(lines <= 30 ? 'PASS' : 'WARN', '项目差异层', `AGENTS.md ${lines} 行（约束 ≤30 行）`);
     const text = fs.readFileSync(agents, 'utf8');
+    const lines = text.split(/\r?\n/).filter(Boolean).length;
+    add(lines <= 30 ? 'PASS' : 'WARN', '项目差异层', `AGENTS.md ${lines} 行（约束 ≤30 行）`);
+    add(
+      text.includes('L1 默认义务') ? 'PASS' : 'WARN',
+      'L1 核心',
+      text.includes('L1 默认义务') ? '项目 AGENTS.md 自包含' : '缺少 L1 核心，重跑 generate --scope project',
+    );
     add(!/password\s*[:=]\s*[^\s<]/i.test(text) ? 'PASS' : 'FAIL', '无明文凭证', 'AGENTS.md 只写变量名');
   }
 

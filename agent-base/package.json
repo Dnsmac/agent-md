@@ -1,6 +1,6 @@
 {
   "name": "agent-base",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "type": "module",
   "description": "Agent 轻量底座：规则/权限/hooks 单一源 + 任务账本",

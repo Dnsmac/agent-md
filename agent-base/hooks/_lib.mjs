@@ -70,9 +70,6 @@ export function findTaskDir(input = {}) {
 
   let dir = path.resolve(input.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd());
   for (let i = 0; i < 8; i += 1) {
-    if (path.basename(path.dirname(dir)) === 'tasks' && fs.existsSync(path.join(dir, 'evidence.md'))) {
-      return dir;
-    }
     const tasksRoot = path.join(dir, 'tasks');
     const activeFile = path.join(tasksRoot, '.active');
     if (fs.existsSync(activeFile)) {

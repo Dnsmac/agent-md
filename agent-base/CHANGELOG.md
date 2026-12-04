@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## 0.2.2 — 2026-12-04
+
+对齐 [`docs/目标需求-L1-L3.md`](../docs/目标需求-L1-L3.md)：
+
+- **义务分层**：新增 `05-l1-core` 作为项目 `AGENTS.md` 的 L1 自包含核心；`00-dev-core` 收敛为扩展细节；L2/L3 触发、强制新 chat、腐烂 SOP
+- **L2/L3 契约**：`10-work-protocol` 的 `(E#)`/`decisions.md` 按 L2/L3 条件化；L2 附命令 + 关键输出，L3 才要求 E#
+- **R3 证据**：已改 → 路径/diff；已验证 → 命令 + 退出码；已查现网 → 命令 + 关键输出（L3 可 E#）
+- **账本**：`20-ledger` 恢复时禁止全读 `evidence.md`；无 `.active` 不写 E#（`AGENT_TASK_DIR` 调试例外）
+- **模板 / README**：`PROJECT-AGENTS.md` 注入 L1 核心，clone 即用；`install` 标为维护者可选；L2 载体写清
+- **自检**：`health` 增加源码/安装版本同步与项目 L1 核心检查；`package.json` 对齐 0.2.2
+
 ## 0.2.1 — 2026-12-03
 
 修复评审发现的 P0/P1：

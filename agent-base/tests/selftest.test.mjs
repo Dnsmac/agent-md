@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 import { checkBash } from '../hooks/guard-write.mjs';
 import { appendEvidence, clipText, redact } from '../hooks/_lib.mjs';
-import { generate, renderIncident, renderL0 } from '../scripts/generate.mjs';
+import { generate, renderIncident, renderL0, renderL1 } from '../scripts/generate.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const NODE = process.execPath;
@@ -88,8 +88,11 @@ test('evidence: 5MB 轮转后 E# 不回退', () => {
 test('L0 与排障层分离', () => {
   const l0 = renderL0(ROOT);
   const incident = renderIncident(ROOT);
-  assert.match(l0, /开发默认/);
+  const l1 = renderL1(ROOT);
+  assert.match(l0, /L1 默认义务/);
   assert.match(l0, /AGENTS\.incident\.md/);
+  assert.match(l1, /L1 默认义务/);
+  assert.doesNotMatch(l1, /开发扩展/);
   assert.doesNotMatch(l0, /同一假设验证 3 次/);
   assert.match(incident, /同一假设验证 3 次/);
 });
@@ -116,6 +119,9 @@ test('generate: 项目脚手架生成', () => {
     }
     const claude = fs.readFileSync(path.join(project, 'CLAUDE.md'), 'utf8');
     assert.match(claude, /@AGENTS\.md/);
+    const projectAgents = fs.readFileSync(path.join(project, 'AGENTS.md'), 'utf8');
+    assert.match(projectAgents, /L1 默认义务/);
+    assert.ok(projectAgents.split(/\r?\n/).filter(Boolean).length <= 32, `项目 AGENTS.md 超长：${projectAgents.split(/\r?\n/).filter(Boolean).length} 行`);
   } finally {
     rm(project);
     rm(home);
@@ -227,6 +233,8 @@ test('install: 临时前缀安装完整，health 可开工', () => {
     assert.equal(ins.status, 0, `${ins.stdout}\n${ins.stderr}`);
     for (const rel of [
       '.agent-base/VERSION',
+      '.agent-base/package.json',
+      '.agent-base/tests/selftest.test.mjs',
       '.agent-base/hooks/guard-write.mjs',
       '.agent-base/hooks/append-evidence.mjs',
       '.agent-base/.rulesync/permissions.jsonc',
